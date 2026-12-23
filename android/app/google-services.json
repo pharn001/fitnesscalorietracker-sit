@@ -1,0 +1,118 @@
+{
+  "project_info": {
+    "project_number": "196409774148",
+    "project_id": "fitnesscalorietracker-175a1",
+    "storage_bucket": "fitnesscalorietracker-175a1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:196409774148:android:7d17b9d3845b1aa82d2c11",
+        "android_client_info": {
+          "package_name": "com.example.fitness_calorie_tracker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "196409774148-1b4j9af0e9k296a1agfseh2unp62ncoe.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDk-EkjMvlSxRRARMRy110BRXE8mQlwcIw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "196409774148-1b4j9af0e9k296a1agfseh2unp62ncoe.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "196409774148-lhc9m0bubv4jdlplg4g1sbm8qpdiqber.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterApplication1"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:196409774148:android:0f307d1364c3e9a72d2c11",
+        "android_client_info": {
+          "package_name": "com.example.flutter_application_1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "196409774148-1b4j9af0e9k296a1agfseh2unp62ncoe.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDk-EkjMvlSxRRARMRy110BRXE8mQlwcIw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "196409774148-1b4j9af0e9k296a1agfseh2unp62ncoe.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "196409774148-lhc9m0bubv4jdlplg4g1sbm8qpdiqber.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterApplication1"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:196409774148:android:83f0f887d8e0a1062d2c11",
+        "android_client_info": {
+          "package_name": "com.example.flutter_application_2"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "196409774148-1b4j9af0e9k296a1agfseh2unp62ncoe.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDk-EkjMvlSxRRARMRy110BRXE8mQlwcIw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "196409774148-1b4j9af0e9k296a1agfseh2unp62ncoe.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "196409774148-lhc9m0bubv4jdlplg4g1sbm8qpdiqber.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterApplication1"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
