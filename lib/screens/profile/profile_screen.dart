@@ -21,6 +21,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _weightCtrl = TextEditingController();
   final _heightCtrl = TextEditingController();
   final _goalCtrl = TextEditingController();
+  final _villageCtrl = TextEditingController();
+  final _districtCtrl = TextEditingController();
+  final _provinceCtrl = TextEditingController();
   String _gender = 'male';
   bool _initialized = false;
 
@@ -31,6 +34,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _weightCtrl.dispose();
     _heightCtrl.dispose();
     _goalCtrl.dispose();
+    _villageCtrl.dispose();
+    _districtCtrl.dispose();
+    _provinceCtrl.dispose();
     super.dispose();
   }
 
@@ -42,6 +48,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _weightCtrl.text = user.weight.toString();
     _heightCtrl.text = user.height.toString();
     _goalCtrl.text = user.dailyCalorieGoal.round().toString();
+    _villageCtrl.text = user.village;
+    _districtCtrl.text = user.district;
+    _provinceCtrl.text = user.province;
     _gender = user.gender;
     _initialized = true;
   }
@@ -64,6 +73,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       weight: newWeight,
       height: newHeight,
       dailyCalorieGoal: double.parse(_goalCtrl.text),
+      village: _villageCtrl.text.trim(),
+      district: _districtCtrl.text.trim(),
+      province: _provinceCtrl.text.trim(),
     );
 
     await auth.updateProfile(updated);
@@ -141,6 +153,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             color: t.textSecondary,
                           ),
                         ),
+                        if (user.village.isNotEmpty ||
+                            user.district.isNotEmpty ||
+                            user.province.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            [
+                              if (user.village.isNotEmpty) 'ບ້ານ ${user.village}',
+                              if (user.district.isNotEmpty) 'ເມືອງ ${user.district}',
+                              if (user.province.isNotEmpty) 'ແຂວງ ${user.province}',
+                            ].join(', '),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: t.textSecondary,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -290,6 +320,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ? 'ກະລຸນາປ້ອນຕົວເລກໃຫ້ຖືກຕ້ອງ'
                           : null,
                     ),
+                  ),
+                  const SizedBox(height: 14),
+                  FreshLabeledField(
+                    label: 'ບ້ານ',
+                    child: TextFormField(
+                      controller: _villageCtrl,
+                      decoration: const InputDecoration(
+                        hintText: 'ປ້ອນຊື່ບ້ານ',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FreshLabeledField(
+                          label: 'ເມືອງ',
+                          child: TextFormField(
+                            controller: _districtCtrl,
+                            decoration: const InputDecoration(
+                              hintText: 'ປ້ອນເມືອງ',
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FreshLabeledField(
+                          label: 'ແຂວງ',
+                          child: TextFormField(
+                            controller: _provinceCtrl,
+                            decoration: const InputDecoration(
+                              hintText: 'ປ້ອນແຂວງ',
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 18),
                   ElevatedButton.icon(

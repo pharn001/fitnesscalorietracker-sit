@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../models/food_item_model.dart';
 import '../models/food_log_model.dart';
 import '../models/workout_log_model.dart';
 import '../models/weight_log_model.dart';
 import '../services/firestore_service.dart';
+import '../services/food_catalog_seed.dart';
 
 /// Holds real-time Firestore streams and daily/weekly aggregations for food, workout, and weight logs.
 class TrackerProvider extends ChangeNotifier {
@@ -14,15 +16,19 @@ class TrackerProvider extends ChangeNotifier {
   String _selectedDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
   bool _disposed = false;
 
+  List<FoodItemModel> _foodCatalog = [];
   List<FoodLogModel> _allFoodLogs = [];
   List<WorkoutLogModel> _allWorkoutLogs = [];
   List<WeightLogModel> _weightLogs = [];
 
+  StreamSubscription<List<FoodItemModel>>? _catalogSub;
   StreamSubscription<List<FoodLogModel>>? _foodSub;
   StreamSubscription<List<WorkoutLogModel>>? _workoutSub;
   StreamSubscription<List<WeightLogModel>>? _weightSub;
 
   String get selectedDate => _selectedDate;
+  List<FoodItemModel> get foodCatalog =>
+      _foodCatalog.isNotEmpty ? _foodCatalog : FoodCatalogSeed.defaultFoods;
   List<FoodLogModel> get allFoodLogs => _allFoodLogs;
   List<WorkoutLogModel> get allWorkoutLogs => _allWorkoutLogs;
   List<WeightLogModel> get weightLogs => _weightLogs;
@@ -84,6 +90,7 @@ class TrackerProvider extends ChangeNotifier {
     _uid = uid;
     _cancelSubs();
     if (uid == null) {
+      _foodCatalog = [];
       _allFoodLogs = [];
       _allWorkoutLogs = [];
       _weightLogs = [];
@@ -95,6 +102,11 @@ class TrackerProvider extends ChangeNotifier {
       return;
     }
 
+    _firestore.seedDefaultFoodsIfEmpty();
+    _catalogSub = _firestore.foodsCatalogStream().listen((data) {
+      _foodCatalog = data;
+      if (!_disposed) notifyListeners();
+    });
     _foodSub = _firestore.foodLogsStream(uid).listen((data) {
       _allFoodLogs = data;
       if (!_disposed) notifyListeners();
@@ -195,6 +207,7 @@ class TrackerProvider extends ChangeNotifier {
   }
 
   void _cancelSubs() {
+    _catalogSub?.cancel();
     _foodSub?.cancel();
     _workoutSub?.cancel();
     _weightSub?.cancel();

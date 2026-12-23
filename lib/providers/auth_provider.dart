@@ -71,6 +71,9 @@ class AuthProvider extends ChangeNotifier {
     required int age,
     required double weight,
     required double height,
+    String village = '',
+    String district = '',
+    String province = '',
   }) async {
     _setLoading(true);
     _errorMessage = null;
@@ -97,6 +100,9 @@ class AuthProvider extends ChangeNotifier {
         weight: weight,
         height: height,
         dailyCalorieGoal: defaultGoal,
+        village: village.trim(),
+        district: district.trim(),
+        province: province.trim(),
         createdAt: DateTime.now(),
       );
       await _firestore.createUser(newUser);

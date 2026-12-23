@@ -19,6 +19,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _ageCtrl = TextEditingController(text: '25');
   final _weightCtrl = TextEditingController(text: '65');
   final _heightCtrl = TextEditingController(text: '170');
+  final _villageCtrl = TextEditingController();
+  final _districtCtrl = TextEditingController();
+  final _provinceCtrl = TextEditingController();
   String _gender = 'male';
   bool _obscurePassword = true;
 
@@ -30,6 +33,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _ageCtrl.dispose();
     _weightCtrl.dispose();
     _heightCtrl.dispose();
+    _villageCtrl.dispose();
+    _districtCtrl.dispose();
+    _provinceCtrl.dispose();
     super.dispose();
   }
 
@@ -44,6 +50,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       age: int.parse(_ageCtrl.text),
       weight: double.parse(_weightCtrl.text),
       height: double.parse(_heightCtrl.text),
+      village: _villageCtrl.text,
+      district: _districtCtrl.text,
+      province: _provinceCtrl.text,
     );
     if (ok && mounted) {
       Navigator.pop(context);
@@ -226,6 +235,54 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             if (n == null || n <= 0) return 'ບໍ່ຖືກ';
                             return null;
                           },
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                FreshLabeledField(
+                  label: 'ບ້ານ',
+                  child: TextFormField(
+                    controller: _villageCtrl,
+                    decoration: const InputDecoration(
+                      hintText: 'ປ້ອນຊື່ບ້ານ',
+                      prefixIcon: Icon(Icons.home_outlined),
+                    ),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'ກະລຸນາປ້ອນບ້ານ'
+                        : null,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FreshLabeledField(
+                        label: 'ເມືອງ',
+                        child: TextFormField(
+                          controller: _districtCtrl,
+                          decoration: const InputDecoration(
+                            hintText: 'ປ້ອນເມືອງ',
+                          ),
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? 'ກະລຸນາປ້ອນເມືອງ'
+                              : null,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FreshLabeledField(
+                        label: 'ແຂວງ',
+                        child: TextFormField(
+                          controller: _provinceCtrl,
+                          decoration: const InputDecoration(
+                            hintText: 'ປ້ອນແຂວງ',
+                          ),
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? 'ກະລຸນາປ້ອນແຂວງ'
+                              : null,
                         ),
                       ),
                     ),

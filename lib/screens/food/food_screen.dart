@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../models/food_item_model.dart';
 import '../../models/food_log_model.dart';
 import '../../providers/tracker_provider.dart';
-import '../../services/health_calculator.dart';
 import '../../theme/fresh_energy_theme.dart';
 import '../../widgets/fresh_widgets.dart';
 
@@ -360,6 +360,7 @@ class _FoodFormDialogState extends State<_FoodFormDialog> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _calCtrl;
   late String _mealType;
+  bool _showSuggestions = false;
 
   @override
   void initState() {
@@ -380,10 +381,28 @@ class _FoodFormDialogState extends State<_FoodFormDialog> {
     super.dispose();
   }
 
+  void _selectFoodItem(FoodItemModel item) {
+    setState(() {
+      _nameCtrl.text = item.name;
+      _nameCtrl.selection = TextSelection.collapsed(offset: item.name.length);
+      _calCtrl.text = item.calories.round().toString();
+      _mealType = item.mealType;
+      _showSuggestions = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.fresh;
+    final catalog = context.watch<TrackerProvider>().foodCatalog;
     final existing = widget.existing;
+    final query = _nameCtrl.text.trim().toLowerCase();
+    final suggestions = (_showSuggestions && query.isNotEmpty)
+        ? catalog
+            .where((item) => item.name.toLowerCase().contains(query))
+            .toList()
+        : const <FoodItemModel>[];
+
     return AlertDialog(
       title: Text(
         existing == null ? 'ເພີ່ມລາຍການອາຫານ' : 'ແກ້ໄຂລາຍການອາຫານ',
@@ -412,21 +431,14 @@ class _FoodFormDialogState extends State<_FoodFormDialog> {
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
-                        children: HealthCalculator.presetFoods.map((item) {
+                        children: catalog.take(15).map((item) {
                           return Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ActionChip(
                               label: Text(
-                                '${item['name']} (${item['calories']})',
+                                '${item.name} (${item.calories.round()})',
                               ),
-                              onPressed: () {
-                                setState(() {
-                                  _nameCtrl.text = item['name'] as String;
-                                  _calCtrl.text =
-                                      (item['calories'] as num).toString();
-                                  _mealType = item['meal'] as String;
-                                });
-                              },
+                              onPressed: () => _selectFoodItem(item),
                             ),
                           );
                         }).toList(),
@@ -439,14 +451,78 @@ class _FoodFormDialogState extends State<_FoodFormDialog> {
                   label: 'ຊື່ອາຫານ',
                   child: TextFormField(
                     controller: _nameCtrl,
-                    decoration: const InputDecoration(
-                      hintText: 'ເຊັ່ນ: ເຂົ້າຜັດ, ສະຫຼັດ',
+                    decoration: InputDecoration(
+                      hintText: 'ພິມຊື່ອາຫານ ເຊັ່ນ: Pizza, ສະເຕັກ, ເຂົ້າຜັດ',
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: _nameCtrl.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear_rounded, size: 18),
+                              onPressed: () {
+                                setState(() {
+                                  _nameCtrl.clear();
+                                  _showSuggestions = false;
+                                });
+                              },
+                            )
+                          : null,
                     ),
+                    onChanged: (_) => setState(() => _showSuggestions = true),
                     validator: (v) => (v == null || v.trim().isEmpty)
                         ? 'ກະລຸນາປ້ອນຊື່ອາຫານ'
                         : null,
                   ),
                 ),
+                if (suggestions.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Container(
+                    constraints: const BoxConstraints(maxHeight: 170),
+                    decoration: BoxDecoration(
+                      color: t.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: t.border),
+                    ),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      itemCount: suggestions.length,
+                      separatorBuilder: (_, _) =>
+                          Divider(height: 1, color: t.border),
+                      itemBuilder: (_, index) {
+                        final item = suggestions[index];
+                        return ListTile(
+                          dense: true,
+                          visualDensity: VisualDensity.compact,
+                          title: Text(
+                            item.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: t.textPrimary,
+                            ),
+                          ),
+                          subtitle: Text(
+                            widget.mealLabel(item.mealType),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: t.textSecondary,
+                            ),
+                          ),
+                          trailing: Text(
+                            '${item.calories.round()} kcal',
+                            style: t.numberStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: t.accentText,
+                            ),
+                          ),
+                          onTap: () => _selectFoodItem(item),
+                        );
+                      },
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 FreshLabeledField(
                   label: 'ຄາບອາຫານ',

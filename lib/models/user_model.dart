@@ -10,6 +10,9 @@ class UserModel {
   final double weight; // kg
   final double height; // cm
   final double dailyCalorieGoal; // kcal
+  final String village; // ບ້ານ
+  final String district; // ເມືອງ
+  final String province; // ແຂວງ
   final DateTime createdAt;
 
   const UserModel({
@@ -21,6 +24,9 @@ class UserModel {
     required this.weight,
     required this.height,
     required this.dailyCalorieGoal,
+    this.village = '',
+    this.district = '',
+    this.province = '',
     required this.createdAt,
   });
 
@@ -34,6 +40,9 @@ class UserModel {
       weight: (map['weight'] as num?)?.toDouble() ?? 65.0,
       height: (map['height'] as num?)?.toDouble() ?? 170.0,
       dailyCalorieGoal: (map['daily_calorie_goal'] as num?)?.toDouble() ?? 2000.0,
+      village: map['village'] as String? ?? '',
+      district: map['district'] as String? ?? '',
+      province: map['province'] as String? ?? '',
       createdAt: (map['created_at'] is Timestamp)
           ? (map['created_at'] as Timestamp).toDate()
           : DateTime.now(),
@@ -50,6 +59,9 @@ class UserModel {
       'weight': weight,
       'height': height,
       'daily_calorie_goal': dailyCalorieGoal,
+      'village': village,
+      'district': district,
+      'province': province,
       'created_at': Timestamp.fromDate(createdAt),
     };
   }
@@ -62,6 +74,9 @@ class UserModel {
     double? weight,
     double? height,
     double? dailyCalorieGoal,
+    String? village,
+    String? district,
+    String? province,
   }) {
     return UserModel(
       uid: uid,
@@ -72,6 +87,9 @@ class UserModel {
       weight: weight ?? this.weight,
       height: height ?? this.height,
       dailyCalorieGoal: dailyCalorieGoal ?? this.dailyCalorieGoal,
+      village: village ?? this.village,
+      district: district ?? this.district,
+      province: province ?? this.province,
       createdAt: createdAt,
     );
   }
