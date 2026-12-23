@@ -171,715 +171,898 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final dayFoodLogs = tracker.foodLogsForSelectedDate;
     final numberFmt = NumberFormat('#,##0');
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth;
+        final isDesktop = maxWidth >= 960;
+        final isTablet = maxWidth >= 600 && maxWidth < 960;
+        final horizontalPad = isDesktop ? 24.0 : 16.0;
+
+        final header = _buildHeaderRow(
+          t: t,
+          tracker: tracker,
+          userName: user?.name ?? 'ຜູ້ໃຊ້',
+          isToday: isToday,
+          formattedDate: formattedDate,
+        );
+
+        final heroCard = _buildCalorieHeroCard(
+          t: t,
+          numberFmt: numberFmt,
+          goal: goal,
+          intake: intake,
+          burned: burned,
+          net: net,
+          remaining: remaining,
+          isOverGoal: isOverGoal,
+          ringProgress: ringProgress,
+          proteinCurrentG: proteinCurrentG,
+          proteinGoalG: proteinGoalG,
+          carbsCurrentG: carbsCurrentG,
+          carbsGoalG: carbsGoalG,
+          fatCurrentG: fatCurrentG,
+          fatGoalG: fatGoalG,
+        );
+
+        final mealsSection = _buildMealsSection(
+          t: t,
+          numberFmt: numberFmt,
+          goal: goal,
+          intake: intake,
+          mealBreakdown: mealBreakdown,
+          dayFoodLogs: dayFoodLogs,
+          crossAxisCount: isTablet ? 4 : 2,
+        );
+
+        final chartCard = _buildSevenDayChartCard(
+          t: t,
+          sevenDays: sevenDays,
+          hasAny7DayData: hasAny7DayData,
+          goal: goal,
+        );
+
+        final waterCard = _buildWaterTrackerCard(
+          t: t,
+          numberFmt: numberFmt,
+          uid: uid,
+          selectedDate: tracker.selectedDate,
+        );
+
+        final weightCard = _buildWeightTrackerCard(
+          t: t,
+          user: user,
+          weightLogs: weightLogs,
+        );
+
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPad,
+            isDesktop ? 16 : 8,
+            horizontalPad,
+            28,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1160),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header,
+                  const SizedBox(height: 16),
+                  if (isDesktop) ...[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 5, child: heroCard),
+                        const SizedBox(width: 20),
+                        Expanded(flex: 7, child: mealsSection),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 7, child: chartCard),
+                        const SizedBox(width: 20),
+                        Expanded(
+                          flex: 5,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const FreshSectionHeader(
+                                title: 'ນ້ຳດື່ມ ແລະ ນ້ຳໜັກ',
+                                subtitle:
+                                    'ຕິດຕາມຄວາມສົດຊື່ນ ແລະ ພັດທະນາການຮ່າງກາຍ',
+                              ),
+                              const SizedBox(height: 12),
+                              waterCard,
+                              const SizedBox(height: 12),
+                              weightCard,
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ] else ...[
+                    heroCard,
+                    const SizedBox(height: 20),
+                    mealsSection,
+                    const SizedBox(height: 20),
+                    chartCard,
+                    const SizedBox(height: 20),
+                    const FreshSectionHeader(
+                      title: 'ນ້ຳດື່ມ ແລະ ນ້ຳໜັກ',
+                      subtitle: 'ຕິດຕາມຄວາມສົດຊື່ນ ແລະ ພັດທະນາການຮ່າງກາຍ',
+                    ),
+                    const SizedBox(height: 12),
+                    if (isTablet)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: waterCard),
+                          const SizedBox(width: 12),
+                          Expanded(child: weightCard),
+                        ],
+                      )
+                    else ...[
+                      waterCard,
+                      const SizedBox(height: 12),
+                      weightCard,
+                    ],
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildHeaderRow({
+    required FreshEnergyTokens t,
+    required TrackerProvider tracker,
+    required String userName,
+    required bool isToday,
+    required String formattedDate,
+  }) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'ສະບາຍດີ, $userName',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: t.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                isToday ? 'ມື້ນີ້ • $formattedDate' : formattedDate,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: t.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: t.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: t.border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: 'ມື້ກ່ອນໜ້າ',
+                icon: Icon(
+                  Icons.chevron_left_rounded,
+                  color: t.textPrimary,
+                ),
+                onPressed: () => _shiftDate(tracker, -1),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: 'ເລືອກວັນທີ',
+                icon: Icon(
+                  Icons.calendar_today_rounded,
+                  size: 17,
+                  color: t.accentText,
+                ),
+                onPressed: () => _pickDate(tracker),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: 'ມື້ຖັດໄປ',
+                icon: Icon(
+                  Icons.chevron_right_rounded,
+                  color: t.textPrimary,
+                ),
+                onPressed: () => _shiftDate(tracker, 1),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCalorieHeroCard({
+    required FreshEnergyTokens t,
+    required NumberFormat numberFmt,
+    required double goal,
+    required double intake,
+    required double burned,
+    required double net,
+    required double remaining,
+    required bool isOverGoal,
+    required double ringProgress,
+    required double proteinCurrentG,
+    required double proteinGoalG,
+    required double carbsCurrentG,
+    required double carbsGoalG,
+    required double fatCurrentG,
+    required double fatGoalG,
+  }) {
+    return FreshCard(
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 0. Greeting & Date Selector Row
+          FreshSectionHeader(
+            title: 'ພະລັງງານປະຈຳວັນ',
+            subtitle: 'ສົມດຸນແຄລໍຣີ ແລະ ສານອາຫານຫຼັກ',
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 5,
+              ),
+              decoration: BoxDecoration(
+                color: t.surfaceSubtle,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: t.border),
+              ),
+              child: Text(
+                'ເປົ້າ ${numberFmt.format(goal.round())} kcal',
+                style: t.numberStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: t.textPrimary,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Center(
+            child: FreshCalorieRing(
+              progress: ringProgress,
+              isOverGoal: isOverGoal,
+              bigValue: numberFmt.format(remaining.abs().round()),
+              label: isOverGoal ? 'ເກີນເປົ້າໝາຍ' : 'ຍັງເຫຼືອມື້ນີ້',
+              subLabel: 'kcal',
+              size: 192,
+            ),
+          ),
+          if (isOverGoal) ...[
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
+              decoration: BoxDecoration(
+                color: t.tint(t.overGoal),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: t.overGoal.withValues(alpha: 0.35),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.spa_rounded,
+                    size: 18,
+                    color: t.overGoalText,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'ເກີນເປົ້າ ${numberFmt.format(remaining.abs().round())} kcal — ລອງຍ່າງຜ່ອນຄາຍ ຫຼື ປັບມື້ຖັດໄປ',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: t.overGoalText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 18),
           Row(
             children: [
+              Expanded(
+                child: _CalorieStatPill(
+                  icon: Icons.restaurant_rounded,
+                  label: 'ຮັບເຂົ້າ',
+                  value: numberFmt.format(intake.round()),
+                  unit: 'kcal',
+                  accentColor: t.accent,
+                  textColor: t.accentText,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _CalorieStatPill(
+                  icon: Icons.local_fire_department_rounded,
+                  label: 'ເຜົາຜານ',
+                  value: numberFmt.format(burned.round()),
+                  unit: 'kcal',
+                  accentColor: t.accentSecondary,
+                  textColor: t.accentSecondaryText,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _CalorieStatPill(
+                  icon: Icons.bolt_rounded,
+                  label: 'ສຸດທິ',
+                  value: numberFmt.format(net.round()),
+                  unit: 'kcal',
+                  accentColor: isOverGoal ? t.overGoal : t.accent,
+                  textColor: isOverGoal ? t.overGoalText : t.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Divider(color: t.border),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'ສານອາຫານຫຼັກ (ຄາດຄະເນ)',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: t.textPrimary,
+                ),
+              ),
+              Text(
+                '30% • 45% • 25%',
+                style: t.numberStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: t.textSecondary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _MacroBarColumn(
+                  label: 'ໂປຣຕີນ',
+                  currentG: proteinCurrentG,
+                  goalG: proteinGoalG,
+                  barColor: t.accent,
+                  labelColor: t.accentText,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _MacroBarColumn(
+                  label: 'ຄາໂບໄຮເດຣດ',
+                  currentG: carbsCurrentG,
+                  goalG: carbsGoalG,
+                  barColor: t.accentSecondary,
+                  labelColor: t.accentSecondaryText,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _MacroBarColumn(
+                  label: 'ໄຂມັນ',
+                  currentG: fatCurrentG,
+                  goalG: fatGoalG,
+                  barColor: t.overGoal,
+                  labelColor: t.overGoalText,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMealsSection({
+    required FreshEnergyTokens t,
+    required NumberFormat numberFmt,
+    required double goal,
+    required double intake,
+    required Map<String, double> mealBreakdown,
+    required List<dynamic> dayFoodLogs,
+    required int crossAxisCount,
+  }) {
+    const mealKeys = ['breakfast', 'lunch', 'dinner', 'snack'];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FreshSectionHeader(
+          title: 'ມື້ອາຫານມື້ນີ້',
+          subtitle: dayFoodLogs.isEmpty
+              ? 'ກົດ + ໃນແຕ່ລະມື້ເພື່ອບັນທຶກດ່ວນ'
+              : '${dayFoodLogs.length} ລາຍການ • ${numberFmt.format(intake.round())} kcal',
+        ),
+        const SizedBox(height: 12),
+        if (dayFoodLogs.isEmpty) ...[
+          FreshEmptyState(
+            icon: Icons.eco_rounded,
+            title: 'ເລີ່ມຕົ້ນມື້ໃໝ່ຢ່າງສົດຊື່ນ!',
+            subtitle:
+                'ຍັງບໍ່ມີລາຍການອາຫານສຳລັບວັນນີ້ ກົດເພີ່ມມື້ທຳອິດດ້ານລຸ່ມໄດ້ເລີຍ',
+            actionLabel: 'ເພີ່ມອາຫານເຊົ້າ',
+            onAction: () => _showQuickAddFoodDialog('breakfast'),
+          ),
+          const SizedBox(height: 12),
+        ],
+        GridView.builder(
+          itemCount: mealKeys.length,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            mainAxisExtent: 148,
+          ),
+          itemBuilder: (context, index) {
+            final mealKey = mealKeys[index];
+            final mealCals = mealBreakdown[mealKey] ?? 0.0;
+            final count =
+                dayFoodLogs.where((f) => f.mealType == mealKey).length;
+            final mealTarget = mealKey == 'snack' ? goal * 0.15 : goal * 0.28;
+            final mealColor = _mealColor(mealKey, t);
+            final mealTextColor = _mealTextColor(mealKey, t);
+
+            return FreshCard(
+              padding: const EdgeInsets.all(14),
+              onTap: () => _showQuickAddFoodDialog(mealKey),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: t.tint(mealColor),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          _mealIcon(mealKey),
+                          size: 20,
+                          color: mealTextColor,
+                        ),
+                      ),
+                      Material(
+                        color: t.tint(t.accent),
+                        borderRadius: BorderRadius.circular(10),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: () => _showQuickAddFoodDialog(mealKey),
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Icon(
+                              Icons.add_rounded,
+                              size: 18,
+                              color: t.accentText,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _mealLabel(mealKey),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: t.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: [
+                                  Text(
+                                    numberFmt.format(mealCals.round()),
+                                    style: t.numberStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800,
+                                      color: t.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'kcal',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: t.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            count > 0 ? '$count ລາຍການ' : 'ວ່າງ',
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: t.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      FreshProgressBar(
+                        value: mealTarget > 0 ? mealCals / mealTarget : 0,
+                        color: mealColor,
+                        height: 5,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSevenDayChartCard({
+    required FreshEnergyTokens t,
+    required List<DailyCalorieSummary> sevenDays,
+    required bool hasAny7DayData,
+    required double goal,
+  }) {
+    return FreshCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const FreshSectionHeader(
+            title: 'ແຄລໍຣີຍ້ອນຫຼັງ 7 ວັນ',
+            subtitle: 'ປຽບທຽບພະລັງງານຮັບເຂົ້າ ແລະ ເຜົາຜານ',
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
+            children: [
+              _LegendItem(color: t.accent, label: 'ຮັບເຂົ້າ'),
+              _LegendItem(color: t.overGoal, label: 'ເກີນເປົ້າ'),
+              _LegendItem(color: t.accentSecondary, label: 'ເຜົາຜານ'),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (!hasAny7DayData)
+            FreshEmptyState(
+              icon: Icons.bar_chart_rounded,
+              title: 'ຍັງບໍ່ມີສະຖິຕິ 7 ວັນຫຼ້າສຸດ',
+              subtitle:
+                  'ເມື່ອທ່ານບັນທຶກອາຫານ ຫຼື ການອອກກຳລັງກາຍ ກຣາຟສະຫຼຸບປະຈຳອາທິດຈະສະແດງຢູ່ນີ້',
+              accentColor: t.accentSecondary,
+            )
+          else
+            SizedBox(
+              height: 215,
+              child: _SevenDayBarChart(
+                days: sevenDays,
+                dailyGoal: goal,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWaterTrackerCard({
+    required FreshEnergyTokens t,
+    required NumberFormat numberFmt,
+    required String uid,
+    required String selectedDate,
+  }) {
+    return FreshCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: t.tint(t.water),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.water_drop_rounded,
+                  color: t.waterText,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'ສະບາຍດີ, ${user?.name ?? 'ຜູ້ໃຊ້'}',
+                      'ຕິດຕາມນ້ຳດື່ມ',
                       style: TextStyle(
-                        fontSize: 22,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: t.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      '${numberFmt.format(_waterGlasses * _mlPerGlass)} / ${numberFmt.format(_waterGoalGlasses * _mlPerGlass)} ml',
+                      style: t.numberStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: t.waterText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _SquareIconButton(
+                    icon: Icons.remove_rounded,
+                    tooltip: 'ຫຼຸດ 1 ແກ້ວ',
+                    onTap: _waterGlasses > 0
+                        ? () => _setWaterGlasses(
+                              uid,
+                              selectedDate,
+                              _waterGlasses - 1,
+                            )
+                        : null,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      '$_waterGlasses/$_waterGoalGlasses',
+                      style: t.numberStyle(
+                        fontSize: 18,
                         fontWeight: FontWeight.w800,
                         color: t.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      isToday ? 'ມື້ນີ້ • $formattedDate' : formattedDate,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: t.textSecondary,
+                  ),
+                  _SquareIconButton(
+                    icon: Icons.add_rounded,
+                    tooltip: 'ເພີ່ມ 1 ແກ້ວ (250 ml)',
+                    isPrimary: true,
+                    accentColor: t.isDark ? t.water : t.waterText,
+                    iconColor: t.isDark ? t.background : t.surface,
+                    onTap: () => _setWaterGlasses(
+                      uid,
+                      selectedDate,
+                      _waterGlasses + 1,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: List.generate(_waterGoalGlasses, (index) {
+              final filled = index < _waterGlasses;
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    right: index == _waterGoalGlasses - 1 ? 0 : 6,
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => _setWaterGlasses(
+                      uid,
+                      selectedDate,
+                      filled && index == _waterGlasses - 1 ? index : index + 1,
+                    ),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: filled
+                            ? (t.isDark ? t.water : t.waterText)
+                            : t.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: filled
+                              ? (t.isDark ? t.water : t.waterText)
+                              : t.border,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.water_drop_rounded,
+                        size: 14,
+                        color: filled
+                            ? (t.isDark ? t.background : t.surface)
+                            : t.textSecondary,
                       ),
                     ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWeightTrackerCard({
+    required FreshEnergyTokens t,
+    required dynamic user,
+    required List<dynamic> weightLogs,
+  }) {
+    return FreshCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: t.tint(t.accent),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.monitor_weight_outlined,
+                  color: t.accentText,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'ພັດທະນາການນ້ຳໜັກ',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: t.textPrimary,
+                      ),
+                    ),
+                    if (weightLogs.isNotEmpty)
+                      Text(
+                        'BMI ${weightLogs.last.bmi.toStringAsFixed(1)} • ${HealthCalculator.bmiCategory(weightLogs.last.bmi)}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: t.accentText,
+                        ),
+                      )
+                    else if (user != null)
+                      Text(
+                        'ປັດຈຸບັນ ${(user.weight as num).toStringAsFixed(1)} kg',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: t.textSecondary,
+                        ),
+                      ),
                   ],
                 ),
               ),
-              Container(
-                decoration: BoxDecoration(
-                  color: t.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: t.border),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'ມື້ກ່ອນໜ້າ',
-                      icon: Icon(
-                        Icons.chevron_left_rounded,
-                        color: t.textPrimary,
-                      ),
-                      onPressed: () => _shiftDate(tracker, -1),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'ເລືອກວັນທີ',
-                      icon: Icon(
-                        Icons.calendar_today_rounded,
-                        size: 17,
-                        color: t.accentText,
-                      ),
-                      onPressed: () => _pickDate(tracker),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'ມື້ຖັດໄປ',
-                      icon: Icon(
-                        Icons.chevron_right_rounded,
-                        color: t.textPrimary,
-                      ),
-                      onPressed: () => _shiftDate(tracker, 1),
-                    ),
-                  ],
+              TextButton.icon(
+                onPressed: _showQuickWeightDialog,
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('ບັນທຶກ'),
+                style: TextButton.styleFrom(
+                  backgroundColor: t.tint(t.accent),
+                  foregroundColor: t.accentText,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-
-          // 1. HERO: Calorie Remaining Ring + Protein / Carbs / Fat Bars
-          FreshCard(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FreshSectionHeader(
-                  title: 'ພະລັງງານປະຈຳວັນ',
-                  subtitle: 'ສົມດຸນແຄລໍຣີ ແລະ ສານອາຫານຫຼັກ',
-                  trailing: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: t.surfaceSubtle,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: t.border),
-                    ),
-                    child: Text(
-                      'ເປົ້າ ${numberFmt.format(goal.round())} kcal',
-                      style: t.numberStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: t.textPrimary,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Center(
-                  child: FreshCalorieRing(
-                    progress: ringProgress,
-                    isOverGoal: isOverGoal,
-                    bigValue: numberFmt.format(remaining.abs().round()),
-                    label: isOverGoal ? 'ເກີນເປົ້າໝາຍ' : 'ຍັງເຫຼືອມື້ນີ້',
-                    subLabel: 'kcal',
-                    size: 192,
-                  ),
-                ),
-                if (isOverGoal) ...[
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: t.tint(t.overGoal),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: t.overGoal.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.spa_rounded,
-                          size: 18,
-                          color: t.overGoalText,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'ເກີນເປົ້າ ${numberFmt.format(remaining.abs().round())} kcal — ລອງຍ່າງຜ່ອນຄາຍ ຫຼື ປັບມື້ຖັດໄປ',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: t.overGoalText,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 18),
-                // Intake / Burned / Net Row
-                Row(
-                  children: [
-                    Expanded(
-                      child: _CalorieStatPill(
-                        icon: Icons.restaurant_rounded,
-                        label: 'ຮັບເຂົ້າ',
-                        value: numberFmt.format(intake.round()),
-                        unit: 'kcal',
-                        accentColor: t.accent,
-                        textColor: t.accentText,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _CalorieStatPill(
-                        icon: Icons.local_fire_department_rounded,
-                        label: 'ເຜົາຜານ',
-                        value: numberFmt.format(burned.round()),
-                        unit: 'kcal',
-                        accentColor: t.accentSecondary,
-                        textColor: t.accentSecondaryText,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _CalorieStatPill(
-                        icon: Icons.bolt_rounded,
-                        label: 'ສຸດທິ',
-                        value: numberFmt.format(net.round()),
-                        unit: 'kcal',
-                        accentColor: isOverGoal ? t.overGoal : t.accent,
-                        textColor: isOverGoal ? t.overGoalText : t.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                Divider(color: t.border),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'ສານອາຫານຫຼັກ (ຄາດຄະເນ)',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: t.textPrimary,
-                      ),
-                    ),
-                    Text(
-                      '30% • 45% • 25%',
-                      style: t.numberStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: t.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _MacroBarColumn(
-                        label: 'ໂປຣຕີນ',
-                        currentG: proteinCurrentG,
-                        goalG: proteinGoalG,
-                        barColor: t.accent,
-                        labelColor: t.accentText,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _MacroBarColumn(
-                        label: 'ຄາໂບໄຮເດຣດ',
-                        currentG: carbsCurrentG,
-                        goalG: carbsGoalG,
-                        barColor: t.accentSecondary,
-                        labelColor: t.accentSecondaryText,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _MacroBarColumn(
-                        label: 'ໄຂມັນ',
-                        currentG: fatCurrentG,
-                        goalG: fatGoalG,
-                        barColor: t.overGoal,
-                        labelColor: t.overGoalText,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // 2. MEAL CARDS WITH QUICK-ADD BUTTON
-          FreshSectionHeader(
-            title: 'ມື້ອາຫານມື້ນີ້',
-            subtitle: dayFoodLogs.isEmpty
-                ? 'ກົດ + ໃນແຕ່ລະມື້ເພື່ອບັນທຶກດ່ວນ'
-                : '${dayFoodLogs.length} ລາຍການ • ${numberFmt.format(intake.round())} kcal',
-          ),
-          const SizedBox(height: 12),
-          if (dayFoodLogs.isEmpty) ...[
+          const SizedBox(height: 14),
+          if (weightLogs.isEmpty)
             FreshEmptyState(
-              icon: Icons.eco_rounded,
-              title: 'ເລີ່ມຕົ້ນມື້ໃໝ່ຢ່າງສົດຊື່ນ!',
+              icon: Icons.trending_up_rounded,
+              title: 'ຍັງບໍ່ມີປະຫວັດນ້ຳໜັກ',
               subtitle:
-                  'ຍັງບໍ່ມີລາຍການອາຫານສຳລັບວັນນີ້ ກົດເພີ່ມມື້ທຳອິດດ້ານລຸ່ມໄດ້ເລີຍ',
-              actionLabel: 'ເພີ່ມອາຫານເຊົ້າ',
-              onAction: () => _showQuickAddFoodDialog('breakfast'),
+                  'ບັນທຶກນ້ຳໜັກເປັນປະຈຳເພື່ອເບິ່ງກຣາຟພັດທະນາການ ແລະ ຄ່າ BMI ຂອງທ່ານ',
+              actionLabel: 'ບັນທຶກນ້ຳໜັກທຳອິດ',
+              onAction: _showQuickWeightDialog,
+            )
+          else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  weightLogs.last.weight.toStringAsFixed(1),
+                  style: t.numberStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                    color: t.textPrimary,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'kg',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: t.textSecondary,
+                  ),
+                ),
+                const Spacer(),
+                if (weightLogs.length >= 2)
+                  _WeightDeltaBadge(
+                    delta: weightLogs.last.weight -
+                        weightLogs[weightLogs.length - 2].weight,
+                  ),
+              ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 165,
+              child: _WeightLineChart(weightLogs: weightLogs),
+            ),
           ],
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.24,
-            children: const ['breakfast', 'lunch', 'dinner', 'snack']
-                .map((mealKey) {
-              final mealCals = mealBreakdown[mealKey] ?? 0.0;
-              final count =
-                  dayFoodLogs.where((f) => f.mealType == mealKey).length;
-              final mealTarget = mealKey == 'snack' ? goal * 0.15 : goal * 0.28;
-              final mealColor = _mealColor(mealKey, t);
-              final mealTextColor = _mealTextColor(mealKey, t);
-
-              return FreshCard(
-                padding: const EdgeInsets.all(14),
-                onTap: () => _showQuickAddFoodDialog(mealKey),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: t.tint(mealColor),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(
-                            _mealIcon(mealKey),
-                            size: 20,
-                            color: mealTextColor,
-                          ),
-                        ),
-                        Material(
-                          color: t.tint(t.accent),
-                          borderRadius: BorderRadius.circular(10),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(10),
-                            onTap: () => _showQuickAddFoodDialog(mealKey),
-                            child: Padding(
-                              padding: const EdgeInsets.all(6),
-                              child: Icon(
-                                Icons.add_rounded,
-                                size: 18,
-                                color: t.accentText,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _mealLabel(mealKey),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: t.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.baseline,
-                                  textBaseline: TextBaseline.alphabetic,
-                                  children: [
-                                    Text(
-                                      numberFmt.format(mealCals.round()),
-                                      style: t.numberStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w800,
-                                        color: t.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'kcal',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: t.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              count > 0 ? '$count ລາຍການ' : 'ວ່າງ',
-                              maxLines: 1,
-                              softWrap: false,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: t.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        FreshProgressBar(
-                          value: mealTarget > 0 ? mealCals / mealTarget : 0,
-                          color: mealColor,
-                          height: 5,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 20),
-
-          // 3. 7-DAY CALORIE HISTORY CHART
-          FreshCard(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FreshSectionHeader(
-                  title: 'ແຄລໍຣີຍ້ອນຫຼັງ 7 ວັນ',
-                  subtitle: 'ປຽບທຽບພະລັງງານຮັບເຂົ້າ ແລະ ເຜົາຜານ',
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 14,
-                  runSpacing: 6,
-                  children: [
-                    _LegendItem(color: t.accent, label: 'ຮັບເຂົ້າ'),
-                    _LegendItem(color: t.overGoal, label: 'ເກີນເປົ້າ'),
-                    _LegendItem(color: t.accentSecondary, label: 'ເຜົາຜານ'),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (!hasAny7DayData)
-                  FreshEmptyState(
-                    icon: Icons.bar_chart_rounded,
-                    title: 'ຍັງບໍ່ມີສະຖິຕິ 7 ວັນຫຼ້າສຸດ',
-                    subtitle:
-                        'ເມື່ອທ່ານບັນທຶກອາຫານ ຫຼື ການອອກກຳລັງກາຍ ກຣາຟສະຫຼຸບປະຈຳອາທິດຈະສະແດງຢູ່ນີ້',
-                    accentColor: t.accentSecondary,
-                  )
-                else
-                  SizedBox(
-                    height: 215,
-                    child: _SevenDayBarChart(
-                      days: sevenDays,
-                      dailyGoal: goal,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // 4. WATER & WEIGHT TRACKER
-          FreshSectionHeader(
-            title: 'ນ້ຳດື່ມ ແລະ ນ້ຳໜັກ',
-            subtitle: 'ຕິດຕາມຄວາມສົດຊື່ນ ແລະ ພັດທະນາການຮ່າງກາຍ',
-          ),
-          const SizedBox(height: 12),
-
-          // 4a. Water Tracker Card
-          FreshCard(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: t.tint(t.water),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.water_drop_rounded,
-                        color: t.waterText,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'ຕິດຕາມນ້ຳດື່ມ',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: t.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            '${numberFmt.format(_waterGlasses * _mlPerGlass)} / ${numberFmt.format(_waterGoalGlasses * _mlPerGlass)} ml',
-                            style: t.numberStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: t.waterText,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _SquareIconButton(
-                          icon: Icons.remove_rounded,
-                          tooltip: 'ຫຼຸດ 1 ແກ້ວ',
-                          onTap: _waterGlasses > 0
-                              ? () => _setWaterGlasses(
-                                    uid,
-                                    tracker.selectedDate,
-                                    _waterGlasses - 1,
-                                  )
-                              : null,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: Text(
-                            '$_waterGlasses/$_waterGoalGlasses',
-                            style: t.numberStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: t.textPrimary,
-                            ),
-                          ),
-                        ),
-                        _SquareIconButton(
-                          icon: Icons.add_rounded,
-                          tooltip: 'ເພີ່ມ 1 ແກ້ວ (250 ml)',
-                          isPrimary: true,
-                          accentColor: t.isDark ? t.water : t.waterText,
-                          iconColor: t.isDark ? t.background : t.surface,
-                          onTap: () => _setWaterGlasses(
-                            uid,
-                            tracker.selectedDate,
-                            _waterGlasses + 1,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: List.generate(_waterGoalGlasses, (index) {
-                    final filled = index < _waterGlasses;
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          right: index == _waterGoalGlasses - 1 ? 0 : 6,
-                        ),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(8),
-                          onTap: () => _setWaterGlasses(
-                            uid,
-                            tracker.selectedDate,
-                            filled && index == _waterGlasses - 1
-                                ? index
-                                : index + 1,
-                          ),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
-                            height: 28,
-                            decoration: BoxDecoration(
-                              color: filled
-                                  ? (t.isDark ? t.water : t.waterText)
-                                  : t.surfaceSubtle,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: filled
-                                    ? (t.isDark ? t.water : t.waterText)
-                                    : t.border,
-                              ),
-                            ),
-                            child: Icon(
-                              Icons.water_drop_rounded,
-                              size: 14,
-                              color: filled
-                                  ? (t.isDark ? t.background : t.surface)
-                                  : t.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // 4b. Weight Progress Tracker Card
-          FreshCard(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: t.tint(t.accent),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.monitor_weight_outlined,
-                        color: t.accentText,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'ພັດທະນາການນ້ຳໜັກ',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: t.textPrimary,
-                            ),
-                          ),
-                          if (weightLogs.isNotEmpty)
-                            Text(
-                              'BMI ${weightLogs.last.bmi.toStringAsFixed(1)} • ${HealthCalculator.bmiCategory(weightLogs.last.bmi)}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: t.accentText,
-                              ),
-                            )
-                          else if (user != null)
-                            Text(
-                              'ປັດຈຸບັນ ${user.weight.toStringAsFixed(1)} kg',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: t.textSecondary,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: _showQuickWeightDialog,
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('ບັນທຶກ'),
-                      style: TextButton.styleFrom(
-                        backgroundColor: t.tint(t.accent),
-                        foregroundColor: t.accentText,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                if (weightLogs.isEmpty)
-                  FreshEmptyState(
-                    icon: Icons.trending_up_rounded,
-                    title: 'ຍັງບໍ່ມີປະຫວັດນ້ຳໜັກ',
-                    subtitle:
-                        'ບັນທຶກນ້ຳໜັກເປັນປະຈຳເພື່ອເບິ່ງກຣາຟພັດທະນາການ ແລະ ຄ່າ BMI ຂອງທ່ານ',
-                    actionLabel: 'ບັນທຶກນ້ຳໜັກທຳອິດ',
-                    onAction: _showQuickWeightDialog,
-                  )
-                else ...[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        weightLogs.last.weight.toStringAsFixed(1),
-                        style: t.numberStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w800,
-                          color: t.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'kg',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: t.textSecondary,
-                        ),
-                      ),
-                      const Spacer(),
-                      if (weightLogs.length >= 2)
-                        _WeightDeltaBadge(
-                          delta: weightLogs.last.weight -
-                              weightLogs[weightLogs.length - 2].weight,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    height: 165,
-                    child: _WeightLineChart(weightLogs: weightLogs),
-                  ),
-                ],
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -1463,8 +1646,8 @@ class _QuickAddFoodDialogState extends State<_QuickAddFoodDialog> {
     final t = context.fresh;
     return AlertDialog(
       title: Text('ເພີ່ມ${widget.mealLabel(_mealType)}'),
-      content: SizedBox(
-        width: double.maxFinite,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -1481,26 +1664,24 @@ class _QuickAddFoodDialogState extends State<_QuickAddFoodDialog> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                SizedBox(
-                  height: 38,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 112),
                   child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
                       children: _presets.map((item) {
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: ActionChip(
-                            label: Text(
-                              '${item['name']} (${item['calories']})',
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _nameCtrl.text = item['name'] as String;
-                                _calCtrl.text =
-                                    (item['calories'] as num).toString();
-                              });
-                            },
+                        return ActionChip(
+                          label: Text(
+                            '${item['name']} (${item['calories']})',
                           ),
+                          onPressed: () {
+                            setState(() {
+                              _nameCtrl.text = item['name'] as String;
+                              _calCtrl.text =
+                                  (item['calories'] as num).toString();
+                            });
+                          },
                         );
                       }).toList(),
                     ),
@@ -1623,29 +1804,33 @@ class _QuickWeightDialogState extends State<_QuickWeightDialog> {
     final t = context.fresh;
     return AlertDialog(
       title: const Text('ບັນທຶກນ້ຳໜັກມື້ນີ້'),
-      content: Form(
-        key: _formKey,
-        child: FreshLabeledField(
-          label: 'ນ້ຳໜັກ (kg)',
-          child: TextFormField(
-            controller: _weightCtrl,
-            autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            style: t.numberStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: Form(
+          key: _formKey,
+          child: FreshLabeledField(
+            label: 'ນ້ຳໜັກ (kg)',
+            child: TextFormField(
+              controller: _weightCtrl,
+              autofocus: true,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              style: t.numberStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+              decoration: const InputDecoration(
+                hintText: '65.0',
+                suffixText: 'kg',
+              ),
+              validator: (v) {
+                final n = double.tryParse(v ?? '');
+                if (n == null || n <= 0 || n > 400) {
+                  return 'ກະລຸນາປ້ອນນ້ຳໜັກໃຫ້ຖືກຕ້ອງ';
+                }
+                return null;
+              },
             ),
-            decoration: const InputDecoration(
-              hintText: '65.0',
-              suffixText: 'kg',
-            ),
-            validator: (v) {
-              final n = double.tryParse(v ?? '');
-              if (n == null || n <= 0 || n > 400) {
-                return 'ກະລຸນາປ້ອນນ້ຳໜັກໃຫ້ຖືກຕ້ອງ';
-              }
-              return null;
-            },
           ),
         ),
       ),
